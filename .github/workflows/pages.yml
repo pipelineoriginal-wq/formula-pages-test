@@ -20,6 +20,11 @@ jobs:
           echo '6cd558b3ee5af70ada7dcca720912d9530f19c586f19b5db2c5664287e438675  /tmp/formula.zip' | sha256sum -c -
           mkdir public
           unzip -q /tmp/formula.zip -d public
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/v26-mobile/formula-v26-overlay.zip' -o /tmp/mobile.zip
+          echo '64f6a2f34fb70ddb3117e9c393690fcc0459a344dc3cf816cf2c5df6ac51a01c  /tmp/mobile.zip' | sha256sum -c -
+          unzip -oq /tmp/mobile.zip -d public
+          test -f public/manifest.webmanifest
+          test -f public/assets/index-v26.js
           test -f public/index.html
           test -f public/LICENSE
       - uses: actions/upload-pages-artifact@v3
