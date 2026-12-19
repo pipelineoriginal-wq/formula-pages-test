@@ -23,10 +23,53 @@ jobs:
           curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/v26-mobile/formula-v26-overlay.zip' -o /tmp/mobile.zip
           echo '64f6a2f34fb70ddb3117e9c393690fcc0459a344dc3cf816cf2c5df6ac51a01c  /tmp/mobile.zip' | sha256sum -c -
           unzip -oq /tmp/mobile.zip -d public
+          python3 - public <<'PY'
+          from pathlib import Path
+          import sys
+          site = Path(sys.argv[1])
+          assets = site / "assets"
+          def replace(s, before, after):
+              if s.count(before) != 1:
+                  raise ValueError(f"Unknown v26 input ({s.count(before)} matches): {before!r}")
+              return s.replace(before, after, 1)
+          s = (assets / "index-v26.js").read_text()
+          start = s.index("function B7(i,t,e){")
+          end = s.index("function ", start+12)
+          drive = s[start:end]
+          for before, after in (
+              ("formulaM5=Mi&&unassisted&&i.carId===6", "formulaStable=Mi&&unassisted"),
+              ("i.hand=ke(i.hand,c,c>i.hand?13:8,e)", "i.hand=formulaStable&&h>.05?0:ke(i.hand,c,c>i.hand?13:8,e)"),
+              ("l*i.angle<0?(formulaM5?12.4:11.2):(formulaM5?9.1:7.8)", "l*i.angle<0?(formulaStable?12.4:11.2):(formulaStable?9.1:7.8)"),
+              ("(formulaM5?1-.12*H(23,51,v):1)", "(formulaStable?1-.18*H(17,48,v):1)"),
+              ("(formulaM5?(p*(.52+.58*H(23,51,v))*(1-.72*i.hand)*H(2,8,v)+Td(i.yaw)*11*H(.91,1.36,Qe(i.yaw))*H(.8,8,v)):0)", "(formulaStable?p*((.64+.91*H(17,48,v))*(1-.78*i.hand)*H(2,8,v)+3.8*F+(p*i.yaw>0?5.4*H(.66,1.32,Qe(i.yaw)):0)):0)"),
+              ("(formulaM5?(.48+1.6*H(10,45,v))*H(3,10,v)*(1-.92*i.hand):0)", "(formulaStable?(.52+1.68*H(10,45,v))*H(3,10,v)*(1-.94*i.hand)+3.25*F:0)"),
+              ("i.vel=O($e,Tc(-12.1,u),ci(u,s.speed/3.6))", "formulaStable&&F>.25&&v<.32&&Qe($e)<.32&&Qe(_n)<.36&&Qe(ze)<.25&&($e=_n=ze=0),i.vel=O($e,Tc(-12.1,u),ci(u,s.speed/3.6))"),
+              ("formulaM5&&Qe(i.yaw)>1.36&&(i.yaw=Td(i.yaw)*1.36,i.yaw*i.rot>0&&(i.rot=0))", "formulaStable&&Qe(i.yaw)>1.32&&(i.yaw=Td(i.yaw)*1.32,i.yaw*i.rot>0&&(i.rot=0))"),
+          ):
+              drive = replace(drive,before,after)
+          engine = s[:start]+drive+s[end:]
+          run = replace((assets / "run-v26.js").read_text(), "this.input.hand=Number(handbrake);", "this.input.hand=brake?0:Number(handbrake);")
+          hud = (assets / "shashki-v26.js").read_text()
+          hud = replace(hud, """      (f.preventDefault(),
+                  e.setPointerCapture(f.pointerId),
+                  w.set(f.pointerId, X));""", """      f.preventDefault();
+                w.set(f.pointerId, X);
+                try { e.setPointerCapture?.(f.pointerId); } catch { /* Global release is the fallback. */ }""")
+          hud = replace(hud, """  const F = new Map([""", """  for (const type of ["pointerup","pointercancel"])
+              addEventListener(type, event => w.delete(event.pointerId), true);
+            const F = new Map([""")
+          for module, source in (("index",engine),("run",run),("shashki",hud),("player-ui",(assets / "player-ui-v26.js").read_text())):
+              for changed in ("index","run","shashki","player-ui"):
+                  source = source.replace(f"{changed}-v26.js", f"{changed}-v27.js")
+              (assets / f"{module}-v27.js").write_text(source)
+          html = site / "index.html"
+          html.write_text(replace(html.read_text(), "player-ui-v26.js", "player-ui-v27.js"))
+          PY
+          test -f public/assets/index-v27.js
+          grep -q player-ui-v27.js public/index.html
           test -f public/manifest.webmanifest
-          test -f public/assets/index-v26.js
-          test -f public/index.html
           test -f public/LICENSE
+          for file in public/assets/*-v27.js; do node --input-type=module --check < "$file"; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
