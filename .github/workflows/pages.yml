@@ -26,9 +26,17 @@ jobs:
           curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/v28-mobile/formula-v28-mobile.zip' -o /tmp/mobile28.zip
           echo 'fe52f25da2b4eb294dc235ab4a60c93f893cb749e07bf7a93f56747dccc6a226  /tmp/mobile28.zip' | sha256sum -c -
           unzip -oq /tmp/mobile28.zip -d public
-          for file in public/assets/*-v28.js; do node --input-type=module --check < "$file"; done
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/v29-desktop/formula-desktop-v29-overlay.zip' -o /tmp/desktop29.zip
+          echo '364c5e842ea9c64da4f8910c8fa3416aa5ca5faea223f242a8e66bfed09b2264  /tmp/desktop29.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/desktop29.zip').namelist(); assert p == ['assets/boot-desktop-v29.js', 'assets/index-desktop-v29.js', 'assets/player-ui-desktop-v29.js', 'assets/run-desktop-v29.js', 'assets/shashki-desktop-v29.js', 'index.html'], p"
+          unzip -oq /tmp/desktop29.zip -d public
+          for file in public/assets/*-desktop-v29.js; do node --input-type=module --check < "$file"; done
           node --check public/formula-sw.js
-          grep -q boot-v28.js public/index.html
+          grep -q 'assets/boot-desktop-v29.js' public/index.html
+          grep -q 'assets/index-desktop-v29.js' public/index.html
+          test -f public/assets/garage-v28.js
+          test -f public/surface/mobile/fields.png
+          test -f public/surface/phone28/fields.png
           test -f public/phone28/models/2.car.gz
           test -f public/manifest.webmanifest
           test -f public/LICENSE
