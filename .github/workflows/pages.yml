@@ -185,8 +185,18 @@ jobs:
           node --input-type=module --check < public/assets/formula-community-v41.js
           grep -q 'formula-layout-v41.css' public/index.html
           grep -q 'formula-layout-v41.css' public/duel.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/race-menu-v42/formula-menu-v42.zip' -o /tmp/menu42.zip
+          echo 'e9bc3bd3326de5c720b5e03eb0d7ce3fbe65439048ee72806a76fc4917a79d51  /tmp/menu42.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/menu42.zip').namelist(); assert p == ['index.html','duel.html','assets/shashki-desktop-menu-v42.js','assets/shashki-mobile-menu-v42.js','assets/duel-boot-v12.js','assets/index-duel-v12.js','assets/duel-runner-v12.js','assets/duel-match-v12.js','assets/duel-menu-v42.css'], p"
+          unzip -oq /tmp/menu42.zip -d public
+          for file in public/assets/shashki-{desktop,mobile}-menu-v42.js public/assets/{duel-boot,index-duel,duel-runner,duel-match}-v12.js; do node --input-type=module --check < "$file"; done
+          grep -q 'shashki-desktop-menu-v42.js' public/index.html
+          grep -q 'duel-boot-v12.js' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: ./public
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
