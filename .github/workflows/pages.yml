@@ -109,6 +109,14 @@ jobs:
           test "$(sha256sum public/duel.html)" = "$before_title_duel"
           grep -q 'formula-title-v5.css' public/index.html
           grep -q 'boot-desktop-v30.js' public/index.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/duel-v6-learning-rewards/formula-duel-v6.zip' -o /tmp/duel6.zip
+          echo '82f5b789c64c61af939eeee4b67e7ed927a9747a02f775f2f473fc945f89e454  /tmp/duel6.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/duel6.zip').namelist(); assert p == ['index.html','duel.html','assets/duel-adaptive-v6.css','assets/duel-boot-v6.js','assets/duel-bot-v6.js','assets/duel-match-v6.js','assets/duel-pro-learning-v6.js','assets/duel-record-v6.js','assets/duel-reward-v6.css','assets/duel-reward-v6.js','assets/duel-runner-v6.js','assets/index-duel-v6.js'], p"
+          unzip -oq /tmp/duel6.zip -d public
+          for file in public/assets/*duel*-v6.js; do node --input-type=module --check < "$file"; done
+          grep -q 'formula-title-v5.css' public/index.html
+          grep -q 'boot-desktop-v30.js' public/index.html
+          grep -q 'duel-boot-v6.js' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
