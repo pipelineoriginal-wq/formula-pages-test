@@ -192,6 +192,14 @@ jobs:
           for file in public/assets/shashki-{desktop,mobile}-menu-v42.js public/assets/{duel-boot,index-duel,duel-runner,duel-match}-v12.js; do node --input-type=module --check < "$file"; done
           grep -q 'shashki-desktop-menu-v42.js' public/index.html
           grep -q 'duel-boot-v12.js' public/duel.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/mobile-home-v43/formula-mobile-v43.zip' -o /tmp/mobile43.zip
+          echo '6597880c0c49d1c99b49f0e21763f8e1292125a5872f2642d4abb4f05522cfa0  /tmp/mobile43.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/mobile43.zip').namelist(); assert p == ['index.html','duel.html','assets/shashki-desktop-menu-v43.js','assets/shashki-mobile-menu-v43.js','assets/duel-boot-v13.js','assets/index-duel-v13.js','assets/duel-match-v13.js','assets/duel-runner-v13.js','assets/formula-touch-v9.js','assets/formula-pwa-mobile-v43.css','assets/formula-touch-input-v9.js','assets/formula-miami-180-v43.png','assets/formula-miami-192-v43.png','assets/formula-miami-512-v43.png','manifest.webmanifest','formula-sw.js'], p"
+          unzip -oq /tmp/mobile43.zip -d public
+          for file in public/assets/shashki-{desktop,mobile}-menu-v43.js public/assets/{duel-boot,index-duel,duel-runner,duel-match}-v13.js public/assets/formula-touch{,-input}-v9.js public/formula-sw.js; do node --input-type=module --check < "$file"; done
+          grep -q 'formula-pwa-mobile-v43.css' public/index.html
+          grep -q 'duel-boot-v13.js' public/duel.html
+          grep -q 'formula-miami-512-v43.png' public/manifest.webmanifest
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
