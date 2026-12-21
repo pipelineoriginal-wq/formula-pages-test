@@ -45,6 +45,15 @@ jobs:
           test -f public/phone28/models/2.car.gz
           test -f public/manifest.webmanifest
           test -f public/LICENSE
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/v31-interface/formula-v31-ui.zip' -o /tmp/ui31.zip
+          echo 'fdea9aee39e6a052f1a0f1a9e3dc64788db27dabff3b66bc2c73c7333e8ddf6e  /tmp/ui31.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/ui31.zip').namelist(); assert p == ['index.html', 'assets/formula-shell-v31.css', 'assets/formula-account-v31.js', 'assets/formula-garage-v31.css'], p"
+          unzip -oq /tmp/ui31.zip -d public
+          node --check public/assets/formula-account-v31.js
+          grep -q 'formula-shell-v31.css' public/index.html
+          grep -q 'formula-garage-v31.css' public/index.html
+          grep -q 'assets/boot-desktop-v30.js' public/index.html
+          ! grep -q 'formula-ad-rail' public/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
