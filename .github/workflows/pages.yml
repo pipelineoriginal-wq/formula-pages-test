@@ -62,6 +62,14 @@ jobs:
           grep -q 'formula-graphite-v32.css' public/index.html
           grep -q 'formula-social-v32.js' public/index.html
           grep -q 'assets/boot-desktop-v30.js' public/index.html
+          cat >> public/assets/formula-graphite-v32.css <<'FORMULA_COMPACT'
+          @media (orientation:landscape) and (max-height:520px) and (pointer:coarse),(display-mode:standalone){
+            #formula-stage[aria-busy=false]:has(#formula[data-state=ready]):not(:has(#formula-garage:not([hidden]))) button.formula-account-compact[data-account]{
+              display:block;position:absolute;z-index:42;left:max(8px,env(safe-area-inset-left));right:auto;top:calc(max(8px,env(safe-area-inset-top)) + 50px);
+              min-height:44px;background:#25211cf2;color:#f6f7f8;border:1px solid #d5c9b055;border-radius:10px;padding:8px 12px;
+            }
+          }
+          FORMULA_COMPACT
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
