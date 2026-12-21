@@ -170,6 +170,9 @@ jobs:
           echo 'b2dbd9a9b9a7a322f1fe25f933ae91902d8bb7a834a1ed27b92d4277436d2733  /tmp/layout40.zip' | sha256sum -c -
           python -c "from zipfile import ZipFile; p = ZipFile('/tmp/layout40.zip').namelist(); assert p == ['index.html','duel.html','assets/formula-layout-v40.css','assets/formula-community-v40.js'], p"
           unzip -oq /tmp/layout40.zip -d public
+          printf '%s\n' '.formula-duel-page #formula-stage[aria-busy=false]:has(#duel-ui[data-state=ready]):not(:has(#formula-garage:not([hidden])))>#formula-community-launch{inset-block:auto max(8px,env(safe-area-inset-bottom));block-size:44px}' >> public/assets/formula-layout-v40.css
+          echo '50c1ba61896efac552ea69b90b5ebce2be89662153b3ba6993cac5f56fed3fa2  public/assets/formula-layout-v40.css' | sha256sum -c -
+          sed -i 's/formula-layout-v40.css"/formula-layout-v40.css?r=2"/' public/index.html public/duel.html
           node --input-type=module --check < public/assets/formula-community-v40.js
           grep -q 'formula-layout-v40.css' public/index.html public/duel.html
           grep -Fq 'duel.html?v=11' public/index.html
