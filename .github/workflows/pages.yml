@@ -130,6 +130,19 @@ jobs:
           grep -q 'formula-touch-v7.css' public/duel.html
           grep -q 'formula-touch-v7.js' public/index.html
           grep -q 'formula-touch-v7.js' public/duel.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/mobile-pro-v8/formula-hud-pro-v8.zip' -o /tmp/mobile8.zip
+          echo '8fbb58e8b688d21099f5ad2cd0cf9de8c6144b62388f7dd57411fd29da8ff6c7  /tmp/mobile8.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/mobile8.zip').namelist(); assert p == ['index.html','duel.html','assets/duel-boot-v8.js','assets/duel-hud-v8.css','assets/duel-match-v8.js','assets/duel-pro-v8.js','assets/duel-runner-v8.js','assets/formula-coin-v8.png','assets/formula-touch-input-v8.js','assets/formula-touch-v8.css','assets/formula-touch-v8.js','assets/index-duel-v8.js','assets/shashki-desktop-hud-v8.js','assets/shashki-mobile-hud-v8.js','assets/solo-hud-v8.js'], p"
+          unzip -oq /tmp/mobile8.zip -d public
+          for file in public/assets/duel-boot-v8.js public/assets/duel-match-v8.js public/assets/duel-pro-v8.js public/assets/duel-runner-v8.js public/assets/formula-touch-input-v8.js public/assets/formula-touch-v8.js public/assets/index-duel-v8.js public/assets/shashki-desktop-hud-v8.js public/assets/shashki-mobile-hud-v8.js public/assets/solo-hud-v8.js; do node --input-type=module --check < "$file"; done
+          grep -q 'formula-title-v5.css' public/index.html
+          grep -q 'boot-desktop-v30.js' public/index.html
+          grep -q 'shashki-desktop-hud-v8.js' public/index.html
+          grep -q 'duel-boot-v8.js' public/duel.html
+          grep -q 'duel-hud-v8.css' public/duel.html
+          grep -q 'formula-touch-v8.js' public/duel.html
+          ! grep -Eq 'duel-pro-learning|duel-record' public/assets/duel-runner-v8.js
+          test -s public/assets/formula-coin-v8.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
