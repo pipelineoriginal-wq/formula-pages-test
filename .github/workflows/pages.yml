@@ -92,6 +92,15 @@ jobs:
           test "$(sha256sum public/index.html)" = "$before_duel"
           for file in public/assets/*duel*-v3.js; do node --input-type=module --check < "$file"; done
           grep -q 'duel-boot-v3.js' public/duel.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/unified-v4/formula-unified-v4.zip' -o /tmp/unified4.zip
+          echo 'ba21ed80f985b405ed3269708ea7378629cfa86ee2da001c604ff594540cc3c1  /tmp/unified4.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/unified4.zip').namelist(); assert p == ['index.html','duel.html','assets/duel-boot-v4.js','assets/duel-match-v4.js','assets/duel-record-v4.css','assets/duel-record-v4.js','assets/duel-runner-v4.js','assets/formula-mode-v4.css','assets/index-duel-v4.js'], p"
+          unzip -oq /tmp/unified4.zip -d public
+          for file in public/assets/*duel*-v4.js; do node --input-type=module --check < "$file"; done
+          grep -q 'formula-mode-v4.css' public/index.html
+          grep -q 'boot-desktop-v30.js' public/index.html
+          grep -q 'formula-social-v32.js' public/index.html
+          grep -q 'duel-boot-v4.js' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
