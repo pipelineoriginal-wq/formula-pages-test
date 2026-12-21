@@ -117,6 +117,19 @@ jobs:
           grep -q 'formula-title-v5.css' public/index.html
           grep -q 'boot-desktop-v30.js' public/index.html
           grep -q 'duel-boot-v6.js' public/duel.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/adaptive-mobile-v7/formula-mobile-duel-v7.zip' -o /tmp/mobile7.zip
+          echo '46c7a1b9e1839598f1f1eea0056737956cce32b0a69409b6d16ec0c7b22a2401  /tmp/mobile7.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/mobile7.zip').namelist(); assert p == ['index.html','duel.html','assets/duel-adaptive-v7.css','assets/duel-boot-v7.js','assets/duel-bot-v7.js','assets/duel-match-v7.js','assets/duel-pro-learning-v7.js','assets/duel-record-v7.js','assets/duel-runner-v7.js','assets/formula-touch-v7.css','assets/formula-touch-v7.js','assets/index-duel-v7.js'], p"
+          unzip -oq /tmp/mobile7.zip -d public
+          for file in public/assets/duel-boot-v7.js public/assets/duel-bot-v7.js public/assets/duel-match-v7.js public/assets/duel-pro-learning-v7.js public/assets/duel-record-v7.js public/assets/duel-runner-v7.js public/assets/formula-touch-v7.js public/assets/index-duel-v7.js; do node --input-type=module --check < "$file"; done
+          grep -q 'formula-title-v5.css' public/index.html
+          grep -q 'boot-desktop-v30.js' public/index.html
+          grep -q 'duel-boot-v7.js' public/duel.html
+          grep -q 'duel-adaptive-v7.css' public/duel.html
+          grep -q 'formula-touch-v7.css' public/index.html
+          grep -q 'formula-touch-v7.css' public/duel.html
+          grep -q 'formula-touch-v7.js' public/index.html
+          grep -q 'formula-touch-v7.js' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
