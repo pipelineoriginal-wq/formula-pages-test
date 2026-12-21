@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -207,10 +208,25 @@ jobs:
           for file in public/assets/shashki-{desktop,mobile}-menu-v44.js; do node --input-type=module --check < "$file"; done
           grep -q 'formula-race-menu-v44.css' public/duel.html
           grep -q 'shashki-desktop-menu-v44.js' public/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - id: package-pages
+        uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: ./public
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.package-pages.outputs.artifact_id }}
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          for attempt in {1..20}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT_NAME" | jq -e --arg id "$PAGES_ARTIFACT_ID" --arg name "$PAGES_ARTIFACT_NAME" '(.artifacts | map(select((.id|tostring) == $id and .name == $name and (.expired|not))) | length) == 1' > /dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo 'Pages artifact was uploaded but its metadata did not become visible within 60 seconds.' >&2
+          exit 1
       - id: deploy
         uses: actions/deploy-pages@v4
         with:
