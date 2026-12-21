@@ -85,6 +85,13 @@ jobs:
           test "$(sha256sum public/index.html)" = "$before_duel"
           for file in public/assets/*duel*-v2.js; do node --input-type=module --check < "$file"; done
           grep -q 'duel-boot-v2.js' public/duel.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/duel-preview-3/formula-duel-preview-v3.zip' -o /tmp/duel3.zip
+          echo '07201ba52458620839a277da294790bb734c735b2cadc29778b08409a19b7be3  /tmp/duel3.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/duel3.zip').namelist(); assert p == ['duel.html','assets/duel-boot-v3.js','assets/duel-bot-v3.js','assets/duel-drift-mobile-v3.webp','assets/duel-drift-v3.css','assets/duel-drift-v3.webp','assets/duel-match-v3.js','assets/duel-runner-v3.js','assets/index-duel-v3.js'], p"
+          unzip -oq /tmp/duel3.zip -d public
+          test "$(sha256sum public/index.html)" = "$before_duel"
+          for file in public/assets/*duel*-v3.js; do node --input-type=module --check < "$file"; done
+          grep -q 'duel-boot-v3.js' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
