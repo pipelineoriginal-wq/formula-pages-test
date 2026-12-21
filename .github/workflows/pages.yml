@@ -70,6 +70,14 @@ jobs:
             }
           }
           FORMULA_COMPACT
+          before_duel="$(sha256sum public/index.html)"
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/duel-preview-1/formula-duel-preview.zip' -o /tmp/duel.zip
+          echo '18611985d815a69ca89458f4cb90138f15cd28f2c0cf2d5cdc519c7fe8291691  /tmp/duel.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/duel.zip').namelist(); assert p == ['duel.html','assets/duel-boot.js','assets/duel-bot.js','assets/duel-match.js','assets/duel-runner.js','assets/duel-traffic.js','assets/duel-ui.css','assets/formula-duel-preview.css','assets/formula-duel-shell.js','assets/index-duel.js'], p"
+          unzip -nq /tmp/duel.zip -d public
+          test "$(sha256sum public/index.html)" = "$before_duel"
+          for file in public/assets/duel-*.js public/assets/index-duel.js; do node --input-type=module --check < "$file"; done
+          grep -q 'duel-boot.js' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
