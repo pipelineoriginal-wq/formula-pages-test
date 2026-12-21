@@ -178,6 +178,13 @@ jobs:
           grep -Fq 'duel.html?v=11' public/index.html
           grep -q 'shashki-desktop-perf-v10.js' public/index.html
           grep -q 'duel-boot-v10.js' public/duel.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/compact-community-v41/formula-compact-v41.zip' -o /tmp/community41.zip
+          echo '2011eaa9da718d2bf46db04aaa7ef06010e50938072bed5d5a6734c3a88db2c3  /tmp/community41.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/community41.zip').namelist(); assert p == ['index.html','duel.html','assets/formula-layout-v41.css','assets/formula-community-v41.js'], p"
+          unzip -oq /tmp/community41.zip -d public
+          node --input-type=module --check < public/assets/formula-community-v41.js
+          grep -q 'formula-layout-v41.css' public/index.html
+          grep -q 'formula-layout-v41.css' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
