@@ -208,6 +208,14 @@ jobs:
           for file in public/assets/shashki-{desktop,mobile}-menu-v44.js; do node --input-type=module --check < "$file"; done
           grep -q 'formula-race-menu-v44.css' public/duel.html
           grep -q 'shashki-desktop-menu-v44.js' public/index.html
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/race-parity-v45/formula-race-parity-v45.zip' -o /tmp/parity45.zip
+          echo '8ee5680306ec35add3c8142725bc000926a5f2617a6261e3edf2818fef49babe  /tmp/parity45.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/parity45.zip').namelist(); assert p == ['index.html','duel.html','assets/shashki-desktop-menu-v45.js','assets/shashki-mobile-menu-v45.js','assets/formula-race-menu-v45.css','assets/duel-player-v14.js','assets/duel-boot-v14.js','assets/duel-runner-v14.js','assets/duel-match-v14.js','assets/index-duel-v14.js'], p"
+          unzip -oq /tmp/parity45.zip -d public
+          for file in public/assets/shashki-{desktop,mobile}-menu-v45.js public/assets/{duel-player,duel-boot,duel-runner,duel-match,index-duel}-v14.js; do node --input-type=module --check < "$file"; done
+          grep -Fq 'shashki-desktop-menu-v45.js' public/index.html
+          grep -Fq 'duel-boot-v14.js' public/duel.html
+          grep -Fq 'formula-race-menu-v45.css' public/duel.html
       - id: package-pages
         uses: actions/upload-pages-artifact@v3
         with:
