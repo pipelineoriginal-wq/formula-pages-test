@@ -200,6 +200,13 @@ jobs:
           grep -q 'formula-pwa-mobile-v43.css' public/index.html
           grep -q 'duel-boot-v13.js' public/duel.html
           grep -q 'formula-miami-512-v43.png' public/manifest.webmanifest
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/race-ui-v44/formula-buttons-v44.zip' -o /tmp/ui44.zip
+          echo 'b01ffac9e8163b98551317239f3ee1d7b4e822a5882a162efb89eeba4b483d5d  /tmp/ui44.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/ui44.zip').namelist(); assert p == ['index.html','duel.html','assets/shashki-desktop-menu-v44.js','assets/shashki-mobile-menu-v44.js','assets/formula-race-menu-v44.css'], p"
+          unzip -oq /tmp/ui44.zip -d public
+          for file in public/assets/shashki-{desktop,mobile}-menu-v44.js; do node --input-type=module --check < "$file"; done
+          grep -q 'formula-race-menu-v44.css' public/duel.html
+          grep -q 'shashki-desktop-menu-v44.js' public/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
