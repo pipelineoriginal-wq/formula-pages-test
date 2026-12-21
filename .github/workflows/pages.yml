@@ -166,6 +166,15 @@ jobs:
           grep -Fq 'bank+=Math.min(.2,elapsed);' public/assets/duel-runner-v10.js
           ! grep -Eq 'duel-pro-learning|duel-record|addRaceTime' public/assets/duel-runner-v10.js
           test -s public/assets/formula-coin-v8.png
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/compact-layout-v40/formula-layout-v40.zip' -o /tmp/layout40.zip
+          echo 'b2dbd9a9b9a7a322f1fe25f933ae91902d8bb7a834a1ed27b92d4277436d2733  /tmp/layout40.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/layout40.zip').namelist(); assert p == ['index.html','duel.html','assets/formula-layout-v40.css','assets/formula-community-v40.js'], p"
+          unzip -oq /tmp/layout40.zip -d public
+          node --input-type=module --check < public/assets/formula-community-v40.js
+          grep -q 'formula-layout-v40.css' public/index.html public/duel.html
+          grep -Fq 'duel.html?v=11' public/index.html
+          grep -q 'shashki-desktop-perf-v10.js' public/index.html
+          grep -q 'duel-boot-v10.js' public/duel.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
