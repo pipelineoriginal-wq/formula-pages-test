@@ -154,6 +154,18 @@ jobs:
           grep -q 'formula-touch-v8.js' public/duel.html
           ! grep -Eq 'duel-pro-learning|duel-record' public/assets/duel-runner-v9.js
           test -s public/assets/formula-coin-v8.png
+          curl --fail --location --retry 3 'https://github.com/pipelineoriginal-wq/formula-pages-test/releases/download/frame-pacing-v10/formula-perf-v10.zip' -o /tmp/perf10.zip
+          echo '1def1341b5a5de4b250295a88f1b00726d55313feaa6cfcfea4912804cddac6e  /tmp/perf10.zip' | sha256sum -c -
+          python -c "from zipfile import ZipFile; p = ZipFile('/tmp/perf10.zip').namelist(); assert p == ['index.html','duel.html','assets/duel-boot-v10.js','assets/duel-match-v10.js','assets/duel-pro-v10.js','assets/duel-runner-v10.js','assets/formula-frame-v10.js','assets/index-duel-v10.js','assets/shashki-desktop-perf-v10.js','assets/shashki-mobile-perf-v10.js'], p"
+          unzip -oq /tmp/perf10.zip -d public
+          for file in public/assets/duel-boot-v10.js public/assets/duel-match-v10.js public/assets/duel-pro-v10.js public/assets/duel-runner-v10.js public/assets/formula-frame-v10.js public/assets/index-duel-v10.js public/assets/shashki-desktop-perf-v10.js public/assets/shashki-mobile-perf-v10.js; do node --input-type=module --check < "$file"; done
+          grep -q 'duel.html?v=10' public/index.html
+          grep -q 'shashki-desktop-perf-v10.js' public/index.html
+          grep -q 'duel-boot-v10.js' public/duel.html
+          grep -q 'formula-touch-v8.js' public/duel.html
+          grep -Fq 'bank+=Math.min(.2,elapsed);' public/assets/duel-runner-v10.js
+          ! grep -Eq 'duel-pro-learning|duel-record|addRaceTime' public/assets/duel-runner-v10.js
+          test -s public/assets/formula-coin-v8.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
