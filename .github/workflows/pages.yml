@@ -240,6 +240,46 @@ jobs:
           for file in public/assets/*analytics-v48.js; do node --input-type=module --check < "$file"; done
           grep -Fq 'content="115270992"' public/index.html
           grep -Fq 'content="115270992"' public/duel.html
+          # v49 adds counts for the start and garage buttons.
+          python3 - public <<'PY'
+          from pathlib import Path
+          import sys
+
+          public = Path(sys.argv[1])
+          analytics = public / 'assets/formula-analytics-v48.js'
+          code = analytics.read_text()
+          marker = '    const seconds = ms => Math.round(ms / 100) / 10;'
+          listener = '''    document.addEventListener("click", event => {
+                if (!event.isTrusted) return;
+                const button = event.composedPath().find(part => part?.tagName === "BUTTON");
+                if (!button || button.disabled || button.hidden) return;
+                const root = button.getRootNode();
+                const stageState = root.host?.dataset.state;
+                const garage = button.closest("#formula-garage");
+                if (mode === "solo" && (button.id === "formula-open-garage" || button.id === "garage-menu")) {
+                  emit("click_garage_open", {});
+                  return;
+                }
+                const soloStart = mode === "solo" && button.id === "primary" &&
+                  stageState === "ready" && button.textContent.trim() === "Начать заезд";
+                const garageStart = mode === "solo" && garage && !garage.hidden && button.dataset.action === "start";
+                const duelStart = mode === "duel" && button.dataset.duelAction === "start" &&
+                  button.closest("#duel-ui")?.dataset.state === "ready";
+                if (soloStart || garageStart || duelStart) emit("click_drive_start", {});
+              }, true);
+          '''
+          assert code.count(marker) == 1 and code.count('const version = "48";') == 1
+          patched = code.replace(marker, listener+marker).replace('const version = "48";', 'const version = "49";')
+          analytics.with_name('formula-analytics-v49.js').write_text(patched)
+          for name in ('index.html', 'duel.html'):
+              path = public / name
+              original = path.read_text()
+              assert original.count('formula-analytics-v48.js') == 1
+              path.write_text(original.replace('formula-analytics-v48.js', 'formula-analytics-v49.js'))
+          PY
+          node --check public/assets/formula-analytics-v49.js
+          grep -Fq 'formula-analytics-v49.js' public/index.html
+          grep -Fq 'formula-analytics-v49.js' public/duel.html
       - id: package-pages
         uses: actions/upload-pages-artifact@v3
         with:
